@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scooby's Milkshakes - Order Delicious Milkshakes</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" xintegrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Custom font and configuration */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        :root { font-family: 'Inter', sans-serif; }
+        .bg-primary { background-color: #FEF3C7; /* Creamy Yellow */ }
+        .text-accent { color: #EC4899; /* Pink */ }
+        .bg-accent { background-color: #EC4899; }
+        .btn-primary {
+            @apply px-6 py-3 font-semibold text-white bg-accent rounded-full hover:bg-pink-700 transition duration-300 shadow-lg transform hover:scale-[1.02];
+        }
+        .card {
+            /* Modified for menu cards to handle image overflow gracefully */
+            @apply bg-white rounded-xl shadow-2xl transition duration-300 hover:shadow-pink-300/50 border border-pink-100;
+        }
+    </style>
+</head>
+<body class="bg-primary min-h-screen">
+
+    <div id="app-container" class="relative">
+
+        <!-- Navigation Bar (Hidden until logged in) -->
+        <nav id="navbar" class="hidden sticky top-0 z-50 bg-white shadow-xl py-3 border-b-4 border-accent">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <!-- Shop Name Updated -->
+                    <span class="text-3xl text-accent font-extrabold tracking-tight">Scooby's Shakes</span>
+                </div>
+                <div class="flex space-x-6 text-gray-700 font-medium">
+                    <a href="#" onclick="showPage('home')" class="hover:text-accent transition duration-150">Home</a>
+                    <a href="#" onclick="showPage('menu')" class="hover:text-accent transition duration-150">Menu</a>
+                    <a href="#" onclick="showPage('top-shakes')" class="hover:text-accent transition duration-150">Top Shakes</a>
+                    <a href="#" onclick="showPage('contact')" class="hover:text-accent transition duration-150">Contact</a>
+                </div>
+                <div class="relative">
+                    <button class="flex items-center space-x-2 text-gray-700 hover:text-accent" onclick="showPage('cart')">
+                        <!-- Shopping Cart Icon SVG -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+            <!-- 1. Login Page -->
+            <section id="login" class="page flex items-center justify-center min-h-screen-minus-nav">
+                <div class="card w-full max-w-md text-center p-8">
+                    <!-- Shop Name Updated -->
+                    <h2 class="text-4xl font-extrabold text-accent mb-6">Welcome to Scooby's Shakes!</h2>
+                    <p class="text-gray-600 mb-8">Sign in or register to browse our amazing menu.</p>
+                    <form onsubmit="mockLogin(event)" class="space-y-4">
+                        <input type="email" placeholder="Email Address" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent">
+                        <input type="password" placeholder="Password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent">
+                        <button type="submit" class="btn-primary w-full">Enter The Shake Zone</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 2. Home Page -->
+            <section id="home" class="page hidden pt-12 text-center">
+                <h1 class="text-6xl font-black text-gray-800 leading-tight mb-4">Life's Too Short for Boring Drinks.</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10">
+                    Find your happy place with our hand-spun, premium milkshakes. Made fresh, delivered fast.
+                </p>
+
+                <!-- NEW: Special Offer Banner -->
+                <div class="bg-pink-600 text-white p-8 rounded-2xl shadow-2xl my-12 transform hover:scale-[1.01] transition duration-500">
+                    <h2 class="text-4xl sm:text-5xl font-extrabold mb-2 uppercase tracking-wider">
+                        Shake Happy Hour!
+                    </h2>
+                    <p class="text-xl sm:text-2xl font-light">
+                        **Buy One Shake, Get the Second Half Price!**
+                    </p>
+                    <p class="text-sm mt-2 opacity-90">
+                        *Valid on all shakes, 3 PM - 5 PM daily. Automatically applied in cart.*
+                    </p>
+                    <button onclick="showPage('menu')" class="mt-6 bg-yellow-300 text-pink-700 font-bold py-3 px-8 rounded-full text-lg shadow-xl hover:bg-yellow-400 transition duration-300">
+                        Claim Your Deal!
+                    </button>
+                </div>
+                <!-- END NEW: Special Offer Banner -->
+
+                <div class="grid md:grid-cols-3 gap-8 mb-12">
+                    <div class="card p-6">
+                        <i class="fas fa-ice-cream text-5xl text-accent mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">Signature Flavors</h3>
+                        <p class="text-gray-600">Explore classic treats and unique, seasonal creations.</p>
+                    </div>
+                    <div class="card p-6">
+                        <i class="fas fa-motorcycle text-5xl text-accent mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">Fast Delivery</h3>
+                        <p class="text-gray-600">Our delivery drivers get your shake there cold and quick.</p>
+                    </div>
+                    <div class="card p-6">
+                        <i class="fas fa-heart text-5xl text-accent mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">Quality Ingredients</h3>
+                        <p class="text-gray-600">Only the best ice cream, milk, and toppings are used.</p>
+                    </div>
+                </div>
+
+                <button onclick="showPage('menu')" class="btn-primary text-xl">
+                    View Our Full Menu Now!
+                </button>
+            </section>
+
+            <!-- 3. Menu Page -->
+            <section id="menu" class="page hidden pt-12">
+                <h2 class="text-5xl font-extrabold text-gray-800 mb-8 text-center">The Full Shake Menu</h2>
+                <div id="menu-items-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Menu items will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- 4. Top Milkshakes Page -->
+            <section id="top-shakes" class="page hidden pt-12">
+                <h2 class="text-5xl font-extrabold text-gray-800 mb-8 text-center">Our Fan Favorites!</h2>
+                <p class="text-center text-lg text-gray-600 mb-8">These are the shakes our customers can't get enough of. Try a top seller today!</p>
+                <div id="top-shakes-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Top shakes will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- 5. Cart Page -->
+            <section id="cart" class="page hidden pt-12 max-w-4xl mx-auto">
+                <h2 class="text-5xl font-extrabold text-gray-800 mb-8 text-center">Your Order Basket</h2>
+                <div id="cart-list" class="space-y-4 mb-6">
+                    <!-- Cart items will be populated by JavaScript -->
+                </div>
+                <div id="cart-summary" class="bg-pink-50 p-6 rounded-xl shadow-inner border-t-4 border-accent">
+                    <div class="flex justify-between items-center text-2xl font-bold text-gray-800">
+                        <span>Total:</span>
+                        <span id="cart-total">₹0.00</span> <!-- Updated default symbol -->
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-4">
+                        <button onclick="clearCart()" class="px-4 py-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-gray-300 transition duration-150">Clear Cart</button>
+                        <button onclick="showPage('delivery-info')" class="btn-primary text-lg">
+                            Proceed to Delivery
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Delivery Information Page -->
+            <section id="delivery-info" class="page hidden pt-12 max-w-2xl mx-auto">
+                <h2 class="text-5xl font-extrabold text-gray-800 mb-8 text-center">Delivery Details</h2>
+                <div class="card p-8">
+                    <form onsubmit="mockCheckout(event)" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-1">Full Name</label>
+                            <input type="text" id="name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent">
+                        </div>
+                        <div>
+                            <label for="address" class="block text-gray-700 font-medium mb-1">Delivery Address</label>
+                            <textarea id="address" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent"></textarea>
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-gray-700 font-medium mb-1">Phone Number</label>
+                            <input type="tel" id="phone" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent focus:border-accent">
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit" class="btn-primary w-full text-xl">
+                                Confirm Order & Pay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 7. Contact Page -->
+            <section id="contact" class="page hidden pt-12 max-w-3xl mx-auto">
+                <h2 class="text-5xl font-extrabold text-gray-800 mb-8 text-center">Get In Touch</h2>
+                <div class="card p-8 grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-accent mb-4">Our Details</h3>
+                        <p class="mb-2"><i class="fas fa-map-marker-alt text-pink-500 mr-2"></i> 123 Sweet Street, City of Shakes</p>
+                        <p class="mb-2"><i class="fas fa-phone text-pink-500 mr-2"></i> (555) 123-SHAKE</p>
+                        <!-- Email Updated -->
+                        <p class="mb-2"><i class="fas fa-envelope text-pink-500 mr-2"></i> scooby@scoobyshakes.com</p>
+                        <p class="mt-4 text-gray-600">Operating Hours: Mon-Sun, 10:00 AM - 10:00 PM</p>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-accent mb-4">Send Us a Message</h3>
+                        <form onsubmit="mockContact(event)" class="space-y-4">
+                            <input type="text" placeholder="Your Name" required class="w-full p-3 border border-gray-300 rounded-lg">
+                            <input type="email" placeholder="Your Email" required class="w-full p-3 border border-gray-300 rounded-lg">
+                            <textarea placeholder="Your Message" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                            <button type="submit" class="btn-primary w-full">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Success/Error Message Box -->
+            <div id="message-box" class="fixed bottom-5 right-5 p-4 rounded-lg shadow-2xl z-50 transition-all duration-300 transform translate-x-full" style="min-width: 250px;">
+                <p id="message-text" class="font-semibold"></p>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // --- Data Definitions ---
+        const milkshakes = [
+            // Prices are numerical values which now represent Rupees
+            { id: 1, name: "Strawberry Dream", description: "Fresh strawberries blended with vanilla ice cream.", price: 6.50, isTop: true, color: 'text-red-500', icon: 'fas fa-heart', imageUrl: 'https://placehold.co/400x300/fecaca/9f1239?text=Strawberry+Dream' },
+            { id: 2, name: "Choco Blast", description: "Rich cocoa, dark chocolate shavings, and chocolate ice cream.", price: 7.00, isTop: true, color: 'text-yellow-800', icon: 'fas fa-chocolate', imageUrl: 'https://placehold.co/400x300/44403c/a1a1aa?text=Choco+Blast' },
+            { id: 3, name: "Vanilla Classic", description: "Simple, creamy, and satisfying vanilla bean goodness.", price: 5.50, isTop: false, color: 'text-yellow-400', icon: 'fas fa-mug-hot', imageUrl: 'https://placehold.co/400x300/fde047/78350f?text=Vanilla+Classic' },
+            { id: 4, name: "Mint Chip Madness", description: "Cool mint, crunchy chocolate chips, refreshing and vibrant.", price: 6.75, isTop: true, color: 'text-green-500', icon: 'fas fa-leaf', imageUrl: 'https://placehold.co/400x300/bbf7d0/166534?text=Mint+Chip' },
+            { id: 5, name: "Oreo Overload", description: "A generous amount of crushed Oreo cookies blended in.", price: 7.25, isTop: true, color: 'text-gray-700', icon: 'fas fa-cookie', imageUrl: 'https://placehold.co/400x300/d4d4d8/27272a?text=Oreo+Overload' },
+            { id: 6, name: "Peanut Butter Power", description: "Peanut butter, banana, and a hint of honey.", price: 7.50, isTop: false, color: 'text-orange-500', icon: 'fas fa-peanut', imageUrl: 'https://placehold.co/400x300/fed7aa/7c2d12?text=PB+Power' },
+            { id: 7, name: "Coffee Craze", description: "Espresso shot blended with caramel and coffee ice cream.", price: 6.90, isTop: false, color: 'text-brown-700', icon: 'fas fa-coffee', imageUrl: 'https://placehold.co/400x300/d6a366/44403c?text=Coffee+Craze' },
+            { id: 8, name: "Seasonal Mango Tango", description: "Limited time! Sweet, tropical mango puree.", price: 7.00, isTop: false, color: 'text-yellow-600', icon: 'fas fa-sun', imageUrl: 'https://placehold.co/400x300/fcd34d/b45309?text=Mango+Tango' },
+        ];
+
+        // --- State Management ---
+        let isLoggedIn = false;
+        let currentPage = 'login';
+        let cart = []; // Stores { id: number, quantity: number, name: string, price: number }
+
+        // --- Utility Functions ---
+
+        /**
+         * Displays a temporary success or error message.
+         * @param {string} message - The text to display.
+         * @param {string} type - 'success' or 'error'.
+         */
+        function showMessage(message, type) {
+            const box = document.getElementById('message-box');
+            const text = document.getElementById('message-text');
+
+            // Reset classes
+            box.className = 'fixed bottom-5 right-5 p-4 rounded-lg shadow-2xl z-50 transition-all duration-300 transform translate-x-full';
+
+            if (type === 'success') {
+                box.classList.add('bg-teal-100', 'text-teal-800');
+            } else if (type === 'error') {
+                box.classList.add('bg-red-100', 'text-red-800');
+            } else {
+                box.classList.add('bg-gray-100', 'text-gray-800');
+            }
+
+            text.textContent = message;
+            box.classList.remove('translate-x-full'); // Show
+
+            setTimeout(() => {
+                box.classList.add('translate-x-full'); // Hide
+            }, 3000);
+        }
+
+        /**
+         * Switches the active page view.
+         * @param {string} pageId - The ID of the page section to display.
+         */
+        function showPage(pageId) {
+            if (!isLoggedIn && pageId !== 'login') {
+                showMessage("Please log in first to access the app!", 'error');
+                pageId = 'login';
+            }
+
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            currentPage = pageId;
+
+            // Specific updates for certain pages
+            if (pageId === 'cart') {
+                renderCart();
+            } else if (pageId === 'menu') {
+                renderMenu('menu-items-container', milkshakes);
+            } else if (pageId === 'top-shakes') {
+                const topShakes = milkshakes.filter(s => s.isTop);
+                renderMenu('top-shakes-container', topShakes);
+            }
+        }
+
+        // --- Rendering Functions ---
+
+        /**
+         * Generates the HTML for a single milkshake card.
+         * @param {object} shake - The milkshake object.
+         * @returns {string} The HTML string.
+         */
+        function renderShakeCard(shake) {
+            return `
+                <div class="card flex flex-col justify-between overflow-hidden p-0">
+                    <!-- Milkshake Image -->
+                    <img src="${shake.imageUrl}" alt="${shake.name} Milkshake" 
+                         class="w-full h-48 object-cover rounded-t-xl" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/cccccc/333333?text=Image+Not+Found';">
+                    
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="text-center">
+                            <h3 class="text-3xl font-bold text-gray-800 mb-2">${shake.name}</h3>
+                            <p class="text-gray-600 mb-4">${shake.description}</p>
+                        </div>
+                        <div class="mt-auto flex justify-between items-center pt-4 border-t border-gray-100">
+                            <!-- Currency updated to Rupee symbol (₹) -->
+                            <span class="text-2xl font-extrabold text-accent">₹${shake.price.toFixed(2)}</span>
+                            <button onclick="addToCart(${shake.id})" class="btn-primary py-2 px-4 text-sm">
+                                <i class="fas fa-cart-plus mr-1"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Populates the Menu or Top Shakes containers.
+         */
+        function renderMenu(containerId, shakesList) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = shakesList.map(renderShakeCard).join('');
+        }
+
+        function renderCart() {
+            const cartListContainer = document.getElementById('cart-list');
+            const cartTotalElement = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                cartListContainer.innerHTML = '<p class="text-center text-xl text-gray-500 p-8 card">Your cart is empty. Time to order some shakes!</p>';
+                cartTotalElement.textContent = '₹0.00'; // Updated symbol
+                return;
+            }
+
+            let total = 0;
+            const cartHtml = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="card flex items-center justify-between p-4 sm:p-6">
+                        <div class="flex items-center space-x-4">
+                            <i class="fas fa-glass-whiskey text-3xl text-accent"></i>
+                            <div>
+                                <h4 class="text-xl font-semibold text-gray-800">${item.name}</h4>
+                                <!-- Currency updated to Rupee symbol (₹) -->
+                                <p class="text-gray-500">₹${item.price.toFixed(2)} each</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-6">
+                            <div class="flex items-center border border-gray-300 rounded-lg">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="p-2 text-xl hover:bg-gray-100 rounded-l-lg">-</button>
+                                <span class="p-2 w-8 text-center font-bold">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="p-2 text-xl hover:bg-gray-100 rounded-r-lg">+</button>
+                            </div>
+                            <!-- Currency updated to Rupee symbol (₹) -->
+                            <span class="text-xl font-bold text-accent hidden sm:block">₹${itemTotal.toFixed(2)}</span>
+                            <button onclick="removeItem(${item.id})" class="text-red-500 hover:text-red-700 transition duration-150">
+                                <i class="fas fa-trash-alt text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            cartListContainer.innerHTML = cartHtml;
+            // Currency updated to Rupee symbol (₹)
+            cartTotalElement.textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        // --- Cart Logic ---
+
+        function addToCart(shakeId) {
+            const shake = milkshakes.find(s => s.id === shakeId);
+            if (!shake) return;
+
+            const existingItem = cart.find(item => item.id === shakeId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: shake.id,
+                    name: shake.name,
+                    price: shake.price,
+                    quantity: 1
+                });
+            }
+
+            showMessage(`${shake.name} added to cart!`, 'success');
+            renderCart(); // Update cart count in nav
+        }
+
+        function updateQuantity(shakeId, delta) {
+            const itemIndex = cart.findIndex(item => item.id === shakeId);
+            if (itemIndex > -1) {
+                const item = cart[itemIndex];
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart.splice(itemIndex, 1); // Remove if quantity is zero or less
+                }
+                renderCart();
+            }
+        }
+
+        function removeItem(shakeId) {
+            cart = cart.filter(item => item.id !== shakeId);
+            showMessage("Item removed from cart.", 'success');
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            showMessage("Cart cleared!", 'error');
+            renderCart();
+        }
+
+        // --- Mock Form Handlers ---
+
+        function mockLogin(event) {
+            event.preventDefault();
+            // In a real app, this would involve sending credentials to a server.
+            isLoggedIn = true;
+            document.getElementById('navbar').classList.remove('hidden');
+            showPage('home');
+            showMessage('Login successful! Welcome back!', 'success');
+        }
+
+        function mockCheckout(event) {
+            event.preventDefault();
+            if (cart.length === 0) {
+                showMessage("Your cart is empty! Can't place an empty order.", 'error');
+                return;
+            }
+
+            const name = document.getElementById('name').value;
+            // Clear cart upon successful mock checkout
+            clearCart();
+            showPage('home'); // Go back to home after order
+            showMessage(`Thank you, ${name}! Your order has been placed successfully and is on its way!`, 'success');
+        }
+
+        function mockContact(event) {
+            event.preventDefault();
+            // In a real app, this would send an email.
+            document.querySelector('#contact form').reset();
+            showMessage('Thank you for your message! We will get back to you shortly.', 'success');
+        }
+
+        // --- Initialization ---
+
+        window.onload = function() {
+            // Check if user is already "logged in" (for persistent testing, otherwise always start at login)
+            if (isLoggedIn) {
+                document.getElementById('navbar').classList.remove('hidden');
+                showPage('home');
+            } else {
+                showPage('login');
+            }
+            renderCart(); // Initial render to set the count to 0
+        };
+    </script>
+</body>
+</html>
